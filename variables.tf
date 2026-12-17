@@ -6,13 +6,13 @@ variable "project_id" {
 variable "region" {
   description = "Region for the VM subnet."
   type        = string
-  default     = "europe-west1"
+  default     = "europe-west3"
 }
 
 variable "zone" {
   description = "Zone for the VM; must be in the chosen region."
   type        = string
-  default     = "europe-west1-b"
+  default     = "europe-west3-b"
 }
 
 variable "ssh_username" {

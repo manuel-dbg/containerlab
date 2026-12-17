@@ -7,7 +7,7 @@ if [[ $# -lt 1 || $# -gt 2 || -z ${1:-} ]]; then
 fi
 
 project_id=$1
-location=${2:-europe-west1}
+location=${2:-europe-west3}
 bucket="gs://${project_id}-terraform-state"
 
 gcloud services enable compute.googleapis.com storage.googleapis.com --project="$project_id"

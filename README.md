@@ -11,6 +11,12 @@ SSH access.
 - Authenticate the CLI with `gcloud auth login` and Terraform with
   `gcloud auth application-default login`.
 
+
+### Created on 17.12.2026
+
+The garage project: `oa184-2026-11-18-dz8bc-1` 
+The state bucket: `gs://oa184-2026-11-18-dz8bc-1-terraform-state`
+
 ## Set up
 
 The bootstrap script enables the required APIs and creates a private,
