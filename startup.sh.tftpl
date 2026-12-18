@@ -1,0 +1,43 @@
+#!/bin/bash
+set -uo pipefail
+
+run_startup() {
+  local status=0
+
+  printf '\n[%s] Starting containerlab startup scripts\n' "$(date -Is)"
+  if [ -f /var/lib/containerlab/provisioned ]; then
+    echo "First-time provisioning already completed."
+  else
+    echo "Running first-time provisioning."
+    if bash <<'CONTAINERLAB_FIRST_BOOT'
+${first_boot_script}
+CONTAINERLAB_FIRST_BOOT
+    then
+      if mkdir -p /var/lib/containerlab && touch /var/lib/containerlab/provisioned; then
+        echo "First-time provisioning completed."
+      else
+        echo "Failed to record successful first-time provisioning." >&2
+        status=1
+      fi
+    else
+      echo "First-time provisioning failed; it will be retried on the next boot." >&2
+      status=1
+    fi
+  fi
+
+  echo "Running every-boot script."
+  if bash <<'CONTAINERLAB_EVERY_BOOT'
+${every_boot_script}
+CONTAINERLAB_EVERY_BOOT
+  then
+    echo "Every-boot script completed."
+  else
+    echo "Every-boot script failed." >&2
+    status=1
+  fi
+
+  printf '[%s] Containerlab startup scripts finished with status %s\n' "$(date -Is)" "$status"
+  return "$status"
+}
+
+run_startup 2>&1 | tee -a /var/log/containerlab-startup.log

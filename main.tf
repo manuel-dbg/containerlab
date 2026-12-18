@@ -40,11 +40,24 @@ resource "google_compute_firewall" "ssh" {
   target_tags   = ["containerlab-ssh"]
 }
 
+resource "google_compute_firewall" "web" {
+  name    = "containerlab-web"
+  network = google_compute_network.vm.id
+
+  allow {
+    protocol = "tcp"
+    ports    = ["80", "443"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["containerlab-web"]
+}
+
 resource "google_compute_instance" "vm" {
   name         = "containerlab"
   machine_type = "e2-micro"
   zone         = var.zone
-  tags         = ["containerlab-ssh"]
+  tags         = ["containerlab-ssh", "containerlab-web"]
 
   boot_disk {
     initialize_params {
@@ -59,7 +72,11 @@ resource "google_compute_instance" "vm" {
   }
 
   metadata = {
-    ssh-keys = "${var.ssh_username}:${trimspace(var.ssh_public_key)}"
+    ssh-keys       = "${var.ssh_username}:${trimspace(var.ssh_public_key)}"
+    startup-script = templatefile("${path.module}/startup.sh.tftpl", {
+      first_boot_script = file("${path.module}/userdata.sh")
+      every_boot_script = file("${path.module}/every-boot.sh")
+    })
   }
 }
 
