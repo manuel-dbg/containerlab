@@ -1,46 +1,36 @@
 # containerlab
 
-Terraform configuration for a Debian VM in Google Cloud, with a public IP and
-SSH access.
+Terraform configuration for a Debian VM in the Google Cloud. 
 
 ## Prerequisites
 
-- A Google Cloud project with billing enabled and permissions to enable APIs,
-  create a storage bucket, and manage Compute Engine resources.
-- Google Cloud CLI, Terraform, and an SSH key pair.
-- Authenticate the CLI with `gcloud auth login` and Terraform with
-  `gcloud auth application-default login`.
+- Have a Google Cloud project with billing enabled and permissions to enable APIs.
+- Have Google Cloud CLI and Terraform as well as an SSH key pair. 
 
 
-### Created on 17.12.2026
+**Authenticae**
 
-The garage project: `oa184-2026-11-18-dz8bc-1` 
-The state bucket: `gs://oa184-2026-11-18-dz8bc-1-terraform-state`
+First authenticate the CLI with `gcloud auth login` and Terraform with 
+`gcloud auth application-default login`. 
 
-## Set up
 
-The bootstrap script enables the required APIs and creates a private,
-versioned bucket named `<project-id>-terraform-state`. Bucket names are
-globally unique; creation fails if the name is already in use. The optional
-second argument sets the bucket location (default: `europe-west1`).
+**Enable API's**
 
-```sh
-export PROJECT_ID="your-project-id"
-./bootstrap-state.sh "$PROJECT_ID"
+The project needs certain apis enabled (and possibly other things bootstrapped).
+For this i have created the `bootstrap.sh`. Please run it to bootstrap a project.
+Provide the project id as its only argument.  `./bootstrap.sh PROJECT_ID`.
 
-terraform init -backend-config="bucket=${PROJECT_ID}-terraform-state"
-export TF_VAR_project_id="$PROJECT_ID"
-export TF_VAR_ssh_username="your-linux-username"
-export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
-terraform apply
-```
+## Initialize Terraform and deploy
+
+This terraform code requires some variables (see `variables.tf`).
+Provide them through `terraform.tfvars` file in the root of this
+repository. Then initialize with `terraform init`. 
+
+Once you have initiailized terraform you can deploy it with the usual 
+`terraform plan` followed by a `terraform apply`. 
 
 The VM defaults to `europe-west1-b`; override `region` and `zone` together
 using Terraform variables if needed. Connect using the output IP:
-
-```sh
-ssh -i ~/.ssh/id_ed25519 "${TF_VAR_ssh_username}@$(terraform output -raw public_ip)"
-```
 
 SSH port 22 is open to the public internet. Restrict `ssh_source_ranges` if
 you know the IP ranges from which you will connect. Access to the state bucket
