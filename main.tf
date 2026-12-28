@@ -46,7 +46,7 @@ resource "google_compute_firewall" "web" {
 
   allow {
     protocol = "tcp"
-    ports    = ["80", "443"]
+    ports    = ["80", "443", "3001"]
   }
 
   source_ranges = ["0.0.0.0/0"]
@@ -54,14 +54,15 @@ resource "google_compute_firewall" "web" {
 }
 
 resource "google_compute_instance" "vm" {
-  name         = "containerlab"
-  machine_type = "e2-micro"
-  zone         = var.zone
-  tags         = ["containerlab-ssh", "containerlab-web"]
+  name                      = "containerlab"
+  machine_type              = "e2-standard-2"
+  allow_stopping_for_update = true # Required to allow tf to stop instance during change
+  zone                      = var.zone
+  tags                      = ["containerlab-ssh", "containerlab-web"]
 
   boot_disk {
     initialize_params {
-      image = "debian-cloud/debian-13"
+      image = "debian-cloud/debian-12"
     }
   }
 
@@ -72,7 +73,7 @@ resource "google_compute_instance" "vm" {
   }
 
   metadata = {
-    ssh-keys       = "${var.ssh_username}:${trimspace(var.ssh_public_key)}"
+    ssh-keys = "${var.ssh_username}:${trimspace(var.ssh_public_key)}"
     startup-script = templatefile("${path.module}/startup.sh.tftpl", {
       first_boot_script = file("${path.module}/userdata.sh")
       every_boot_script = file("${path.module}/every-boot.sh")

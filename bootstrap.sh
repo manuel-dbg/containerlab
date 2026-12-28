@@ -1,4 +1,9 @@
 #!/bin/sh
+# This script enables the compute api in the given project.
+# 
+# Usage: 
+#   bootstrap.sh PROJECTID
+#
 
 project_id=$1
 #bucket="gs://${project_id}-terraform-state"

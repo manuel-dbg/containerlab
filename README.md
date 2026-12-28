@@ -1,24 +1,30 @@
 # containerlab
 
-Terraform configuration for a Debian VM in the Google Cloud. 
+Terraform configuration for a Debian VM in the Google Cloud.
+This is intended to be run from your google garage cloud workstation.
+It creates a VM in a project that you provide. You need to create that 
+project in the developer portal of the google garage.
 
 ## Prerequisites
 
-- Have a Google Cloud project with billing enabled and permissions to enable APIs.
-- Have Google Cloud CLI and Terraform as well as an SSH key pair. 
+You will need:
 
+- A Google Cloud project with billing enabled and permissions to enable APIs.
+- The Google Cloud CLI and Terraform installed as well as an SSH key pair. 
 
-**Authenticae**
+### Authenticate
 
-First authenticate the CLI with `gcloud auth login` and Terraform with 
-`gcloud auth application-default login`. 
+Authenticating the CLI with and terraform require two calls through the gcloud
+cli.
 
+* `gcloud auth login` Authenticates your gcloud cli. 
+* `gcloud auth application-default login` Authenticates terraform.
 
-**Enable API's**
+### Enable API's
 
-The project needs certain apis enabled (and possibly other things bootstrapped).
-For this i have created the `bootstrap.sh`. Please run it to bootstrap a project.
-Provide the project id as its only argument.  `./bootstrap.sh PROJECT_ID`.
+The project needs additional apis enabled. I have created the `bootstrap.sh`
+that does that. Please run it to bootstrap a project. Provide the project id
+as its only argument.  `./bootstrap.sh PROJECT_ID`.
 
 ## Initialize Terraform and deploy
 
@@ -63,6 +69,46 @@ TCP ports 80 and 443 are open to public IPv4 traffic. nginx serves HTTP on
 port 80 by default; opening port 443 does not configure HTTPS or provide a TLS
 certificate.
 
+
+### Machine Types
+
+Some more machine types
+
+| Machine Type  | vCPUs    | Memory |
+| ------------- | -------- |------- |
+| e2-micro      | 2 shared | 1 GB   |
+| e2-small      | 2 shared | 2 GB   |
+| e2-medium     | 2 shared | 4 GB   |
+| e2-standard-2 | 2        | 8 GB   |
+| e2-standard-4 | 4        | 16 GB  |
+
+
+## Destroy
+
 Run `terraform destroy` with the same variables to remove the VM and network.
 The state bucket is managed separately and must be deleted manually when no
 longer needed, including its object versions.
+
+
+## Containerlab Web App
+
+Once you have set up the lab VM you will want to set up the Webapp.
+Find more docs here: <https://github.com/srl-labs/containerlab-app>
+
+Start the Webapp in a container. There are a few environment variables that you
+might want to set (see below). 
+
+```bash
+docker run -d --name containerlab-app \
+  --restart unless-stopped \
+  --network host \
+  --env WEB_TLS_ENABLE='false' \
+  --env WEB_TLS_AUTO_CERT='false' \
+  ghcr.io/srl-labs/containerlab-web:latest
+```
+
+ Remove the container again with
+ ```bash
+ docker stop containerlab-app
+ docker rm containerlab-app
+ ```
